@@ -4,6 +4,7 @@ from .models import (AtomicRequirement, Probe, CandidateSpec, Task,
 from .differential import score_all
 from .probes import build_probes
 from .auditor import classify
+from . import llm_client
 
 def audit(task: Task, candidate_name: str) -> SpecAudit:
     cs = next((c for c in task.candidates if c.name == candidate_name), None)
@@ -21,4 +22,5 @@ def load_task(module_path: str) -> Task:
     return import_module(module_path).TASK
 
 __all__ = ["audit", "load_task", "AtomicRequirement", "Probe", "CandidateSpec",
-           "Task", "ProbeResult", "RequirementCoverage", "SpecAudit"]
+           "Task", "ProbeResult", "RequirementCoverage", "SpecAudit",
+           "llm_client"]
