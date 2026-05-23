@@ -1,4 +1,3 @@
-import random
 import re
 import string
 from jare.models import AtomicRequirement as R, CandidateSpec, Probe, Task, UNTAGGED

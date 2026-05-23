@@ -1,4 +1,3 @@
-import random
 import string
 from urllib.parse import urlparse
 from jare.models import AtomicRequirement as R, CandidateSpec, Probe, Task, UNTAGGED
