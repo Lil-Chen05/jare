@@ -1,5 +1,8 @@
+import random
 from dataclasses import dataclass, field
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
+
+Mutator = Callable[[tuple, random.Random], tuple]
 
 ProbeKind = Literal["authored", "fuzz"]
 Diagnosis = Literal["GOOD", "UNDER", "OVER", "MIXED"]
@@ -14,7 +17,7 @@ class AtomicRequirement:
 
 @dataclass(frozen=True)
 class Probe:
-    inputs: tuple
+    inputs: tuple[Any, ...]
     tag: str | None = None
     name: str | None = None
     kind: ProbeKind = "authored"
@@ -35,8 +38,8 @@ class Task:
     gold: Callable[..., bool]
     candidates: list[CandidateSpec]
     authored_probes: list[Probe]
-    seed_valid: Callable[[], tuple]
-    mutators: list[tuple[str | None, Callable]]
+    seed_valid: Callable[[], tuple[Any, ...]]
+    mutators: list[tuple[str | None, Mutator]]
     fuzz_n: int = 200
     seed: int = 0
 
