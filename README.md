@@ -27,7 +27,7 @@ A committed worked example: [`examples/passwords_under/audit_report.md`](example
 8 security-adjacent tasks (passwords, usernames, emails, URLs, path sanitizers, role access, token expiry, rate limits), each with a planted GOOD, UNDER, and OVER candidate.
 
 ```bash
-python -c "from pathlib import Path; from jare.benchmark_runner import run_all; run_all(Path('benchmark/results.csv'), False)"
+jare benchmark
 ```
 
 Current results (offline, no LLM baseline):
@@ -40,10 +40,10 @@ Current results (offline, no LLM baseline):
 
 The two localization misses are honest: one task's planted defect is a multi-clause input that JARE attributes to the wrong subset of atomic requirements; the other surfaces an over-disagreement on an untagged probe. Both are correctly classified GOOD/UNDER/OVER — only the per-requirement attribution differs.
 
-To run the mandatory LLM baseline (asks `claude-sonnet-4-6` "is this spec correct?" with the requirement + the candidate's source code), set the key and add `True`:
+To run the mandatory LLM baseline (asks `claude-sonnet-4-6` "is this spec correct?" with the requirement + the candidate's source code), set the key and pass `--baseline`:
 
 ```bash
-ANTHROPIC_API_KEY=… python -c "from pathlib import Path; from jare.benchmark_runner import run_all; run_all(Path('benchmark/results.csv'), True)"
+ANTHROPIC_API_KEY=… jare benchmark --baseline
 ```
 
 ## Architecture (one paragraph)
