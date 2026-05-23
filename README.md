@@ -62,3 +62,4 @@ ANTHROPIC_API_KEY=… jare benchmark --baseline
 - `PLANNING_MEMO.md` — locked architectural decisions and the project's research framing
 - `CLAUDE.md` — instructions for AI coding assistants working in this repo
 - `examples/` — three committed audit reports demonstrating UNDER, UNDER, and OVER outcomes
+# jare
