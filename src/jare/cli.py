@@ -1,7 +1,17 @@
+import os
+import sys
 from pathlib import Path
 import typer
 from . import audit as run_audit, load_task
 from .report_writer import render
+
+# The CLI evaluates user-supplied task modules (e.g. `tasks.passwords`) that live in
+# the caller's working directory, not inside the installed `jare` package. Make CWD
+# importable so `import tasks.foo` resolves whether the user is at the repo root or
+# in their own benchmark dir.
+_cwd = os.getcwd()
+if _cwd not in sys.path:
+    sys.path.insert(0, _cwd)
 
 app = typer.Typer(add_completion=False)
 
