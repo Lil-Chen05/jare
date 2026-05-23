@@ -42,10 +42,9 @@ def classify(task_id: str, candidate_name: str,
     u_over = sum(1 for pr in untagged if pr.outcome == "over")
     if u_under: violated_under.append(UNTAGGED)
     if u_over: violated_over.append(UNTAGGED)
-    if u_over:
-        counterexamples[UNTAGGED] = [pr for pr in untagged if pr.outcome == "over"][:MAX_CTX_PER_REQ]
-    elif u_under:
-        counterexamples[UNTAGGED] = [pr for pr in untagged if pr.outcome == "under"][:MAX_CTX_PER_REQ]
+    untagged_bad = [pr for pr in untagged if pr.outcome in ("under", "over", "error")]
+    if untagged_bad:
+        counterexamples[UNTAGGED] = untagged_bad[:MAX_CTX_PER_REQ]
 
     has_under = bool(violated_under)
     has_over = bool(violated_over)

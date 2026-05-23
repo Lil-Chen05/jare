@@ -27,8 +27,7 @@ def test_build_is_deterministic_under_seed():
     assert p1 == p2
 
 def test_validate_tags_rejects_unknown_tag():
+    import pytest
     bad = [Probe(("x",), tag="R99")]
-    try:
-        validate_tags(REQS, bad); assert False, "should have raised"
-    except ValueError as e:
-        assert "R99" in str(e)
+    with pytest.raises(ValueError, match="R99"):
+        validate_tags(REQS, bad)
