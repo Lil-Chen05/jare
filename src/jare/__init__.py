@@ -1,0 +1,19 @@
+from importlib import import_module
+from .models import (AtomicRequirement, Probe, CandidateSpec, Task,
+                     ProbeResult, RequirementCoverage, SpecAudit)
+from .differential import score_all
+from .probes import build_probes
+from .auditor import classify
+
+def audit(task: Task, candidate_name: str) -> SpecAudit:
+    cs = next(c for c in task.candidates if c.name == candidate_name)
+    probes = build_probes(task)
+    results = score_all(cs.predicate, task.gold, probes)
+    return classify(task.task_id, candidate_name, task.atomic_requirements, results)
+
+def load_task(module_path: str) -> Task:
+    """e.g. 'tasks.passwords' -> the module's TASK object."""
+    return import_module(module_path).TASK
+
+__all__ = ["audit", "load_task", "AtomicRequirement", "Probe", "CandidateSpec",
+           "Task", "ProbeResult", "RequirementCoverage", "SpecAudit"]
