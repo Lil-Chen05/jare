@@ -4,6 +4,15 @@ from typing import Any, Callable, Literal
 
 Mutator = Callable[[tuple, random.Random], tuple]
 
+UNTAGGED = "__untagged__"
+
+DIAGNOSIS_TEXT: dict[str, str] = {
+    "GOOD": "GOOD",
+    "UNDER": "UNDERCONSTRAINED",
+    "OVER": "OVERCONSTRAINED",
+    "MIXED": "MIXED (under and over)",
+}
+
 ProbeKind = Literal["authored", "fuzz"]
 Diagnosis = Literal["GOOD", "UNDER", "OVER", "MIXED"]
 ExpectedDiagnosis = Literal["good", "under", "over", "mixed"]

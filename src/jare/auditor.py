@@ -1,7 +1,6 @@
 from .models import (AtomicRequirement, ProbeResult, RequirementCoverage,
-                     SpecAudit, Diagnosis)
+                     SpecAudit, Diagnosis, UNTAGGED)
 
-UNTAGGED = "__untagged__"
 MAX_CTX_PER_REQ = 3
 
 def classify(task_id: str, candidate_name: str,

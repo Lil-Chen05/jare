@@ -14,3 +14,9 @@ def test_over_candidate_detected():
     a = audit(load_task("tasks.passwords"), "over")
     assert a.diagnosis == "OVER"
     assert a.violated_over
+    assert "Abcdefgh 12!@" in repr(a.counterexamples)
+
+def test_audit_raises_on_unknown_candidate():
+    import pytest
+    with pytest.raises(ValueError, match="Unknown candidate"):
+        audit(load_task("tasks.passwords"), "nope")

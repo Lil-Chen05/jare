@@ -1,14 +1,5 @@
 from datetime import datetime
-from .models import SpecAudit
-
-UNTAGGED = "__untagged__"
-
-_DIAGNOSIS_TEXT = {
-    "GOOD": "GOOD",
-    "UNDER": "UNDERCONSTRAINED",
-    "OVER": "OVERCONSTRAINED",
-    "MIXED": "MIXED (under and over)",
-}
+from .models import SpecAudit, UNTAGGED, DIAGNOSIS_TEXT
 
 def _fmt_inputs(inputs: tuple) -> str:
     return ", ".join(repr(x) for x in inputs)
@@ -21,7 +12,7 @@ def render(audit: SpecAudit, requirement: str, *,
 
     w(f"# Spec Audit Report — {audit.task_id} / {audit.candidate_name}\n")
     w("## Verdict")
-    w(f"**{_DIAGNOSIS_TEXT[audit.diagnosis]}**\n")
+    w(f"**{DIAGNOSIS_TEXT[audit.diagnosis]}**\n")
     if audit.violated_under:
         w(f"- Violated (under): {', '.join(audit.violated_under)}")
     if audit.violated_over:

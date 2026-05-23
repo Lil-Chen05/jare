@@ -1,7 +1,7 @@
 import random
 import re
 import string
-from jare.models import AtomicRequirement as R, CandidateSpec, Probe, Task
+from jare.models import AtomicRequirement as R, CandidateSpec, Probe, Task, UNTAGGED
 
 REQUIREMENT = (
     "A valid password must be at least 12 characters, include uppercase, "
@@ -103,7 +103,7 @@ MUTATORS = [
 CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R2", "R3", "R5", "R6"]),
-    CandidateSpec("over",  over_candidate,  "over",  ["__untagged__"]),
+    CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
 ]
 
 TASK = Task(

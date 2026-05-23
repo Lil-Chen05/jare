@@ -6,7 +6,12 @@ from .probes import build_probes
 from .auditor import classify
 
 def audit(task: Task, candidate_name: str) -> SpecAudit:
-    cs = next(c for c in task.candidates if c.name == candidate_name)
+    cs = next((c for c in task.candidates if c.name == candidate_name), None)
+    if cs is None:
+        raise ValueError(
+            f"Unknown candidate {candidate_name!r} for task {task.task_id!r}; "
+            f"available: {[c.name for c in task.candidates]}"
+        )
     probes = build_probes(task)
     results = score_all(cs.predicate, task.gold, probes)
     return classify(task.task_id, candidate_name, task.atomic_requirements, results)
