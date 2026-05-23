@@ -67,9 +67,12 @@ def seed_valid():
 
 # Single-fault mutators (each breaks ONLY one clause, keeping all others satisfied).
 def _mut_break_R1(seed, rng):
+    # Drop one character while preserving every clause-determining char.
+    # Seed "Abcdefgh12!@" has unique upper at idx 0, digits at 8-9, specials at 10-11.
+    # Dropping any of idx 1..7 (the lowers) shortens to 11 < 12 but keeps upper/lower/digit/special.
     p, u = seed
-    n = rng.randint(1, 8)
-    return (p[:n], u)  # too short
+    drop = rng.randint(1, 7)
+    return (p[:drop] + p[drop + 1:], u)
 def _mut_break_R2(seed, rng):
     p, u = seed; return (p.lower(), u)  # no uppercase, but lowercase/digit/special still in seed
 def _mut_break_R3(seed, rng):

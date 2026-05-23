@@ -11,12 +11,12 @@
 ## Atomic requirements
 | ID | Text | Tagged | Agree | Under | Over | Status |
 |----|------|-------:|------:|------:|-----:|--------|
-| R1 | length >= 12 | 36 | 36 | 0 | 0 | covered |
-| R2 | contains uppercase | 30 | 0 | 30 | 0 | under |
-| R3 | contains lowercase | 26 | 0 | 26 | 0 | under |
-| R4 | contains digit | 21 | 21 | 0 | 0 | covered |
-| R5 | contains special character | 26 | 0 | 26 | 0 | under |
-| R6 | does not contain username | 31 | 0 | 31 | 0 | under |
+| R1 | length >= 12 | 37 | 37 | 0 | 0 | covered |
+| R2 | contains uppercase | 27 | 0 | 27 | 0 | under |
+| R3 | contains lowercase | 28 | 0 | 28 | 0 | under |
+| R4 | contains digit | 23 | 23 | 0 | 0 | covered |
+| R5 | contains special character | 28 | 0 | 28 | 0 | under |
+| R6 | does not contain username | 28 | 0 | 28 | 0 | under |
 
 ## Counterexamples
 ### R2
@@ -69,7 +69,7 @@ _None — every atomic requirement is testable._
 ## Probe summary
 - Total probes: 209
 - Authored: 9, Fuzz: 200
-- Agreement rate: 45.9%
+- Agreement rate: 46.9%
 - Runtime errors: 0
 
 ## Suggested repair
