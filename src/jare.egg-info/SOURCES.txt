@@ -1,8 +1,0 @@
-pyproject.toml
-src/jare/__init__.py
-src/jare.egg-info/PKG-INFO
-src/jare.egg-info/SOURCES.txt
-src/jare.egg-info/dependency_links.txt
-src/jare.egg-info/entry_points.txt
-src/jare.egg-info/requires.txt
-src/jare.egg-info/top_level.txt

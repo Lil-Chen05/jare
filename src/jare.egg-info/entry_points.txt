@@ -1,2 +1,0 @@
-[console_scripts]
-jare = jare.cli:app
