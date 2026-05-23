@@ -4,9 +4,15 @@ from .models import SpecAudit, UNTAGGED, DIAGNOSIS_TEXT
 def _fmt_inputs(inputs: tuple) -> str:
     return ", ".join(repr(x) for x in inputs)
 
+HUMAN_CONFIRMED_LLM_LABEL_NOTE = (
+    "Labels in this report were proposed by an LLM and confirmed by a human (you), "
+    "not by a trusted oracle. The classification depends on the labels you confirmed."
+)
+
 def render(audit: SpecAudit, requirement: str, *,
            reproducible: bool = False,
-           engine_version: str | None = None) -> str:
+           engine_version: str | None = None,
+           label_source: str = "gold") -> str:
     out: list[str] = []
     w = out.append
 
@@ -21,6 +27,10 @@ def render(audit: SpecAudit, requirement: str, *,
     w("## Original requirement")
     w(f"> {requirement}\n")
 
+    if label_source == "human_confirmed_llm":
+        w("## Label provenance")
+        w(f"{HUMAN_CONFIRMED_LLM_LABEL_NOTE}\n")
+
     w("## Atomic requirements")
     w("| ID | Text | Tagged | Agree | Under | Over | Status |")
     w("|----|------|-------:|------:|------:|-----:|--------|")
@@ -31,7 +41,10 @@ def render(audit: SpecAudit, requirement: str, *,
 
     w("## Counterexamples")
     if not audit.counterexamples:
-        w("_None — candidate agreed with gold on every probe._\n")
+        if label_source == "human_confirmed_llm":
+            w("_None — candidate agreed with every confirmed intended label._\n")
+        else:
+            w("_None — candidate agreed with gold on every probe._\n")
     else:
         for req_id in sorted(audit.counterexamples):
             label = "untagged" if req_id == UNTAGGED else req_id
@@ -71,6 +84,9 @@ def render(audit: SpecAudit, requirement: str, *,
         w(f"- Generated at: {datetime.utcnow().isoformat(timespec='seconds')}Z")
     w("- Seed: 0")
     w(f"- LLM used for repair: {'none' if not audit.repair_text else 'claude-sonnet-4-6'}")
-    w("- LLM used for labels: **none — labels come from the gold predicate.**")
+    if label_source == "human_confirmed_llm":
+        w("- LLM used for labels: proposed labels were confirmed by a human.")
+    else:
+        w("- LLM used for labels: **none — labels come from the gold predicate.**")
 
     return "\n".join(out) + "\n"

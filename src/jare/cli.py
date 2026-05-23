@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+from typing import Annotated
 import typer
 from . import audit as run_audit, load_task
 from .report_writer import render
@@ -28,6 +29,52 @@ def audit(task_module: str, candidate: str,
         if available():
             result.repair_text = suggest_repair(task, result)
     md = render(result, requirement=task.requirement, reproducible=reproducible)
+    if out:
+        out.write_text(md)
+    else:
+        typer.echo(md)
+
+@app.command()
+def audit_spec(
+    requirement: Annotated[str, typer.Option("--requirement", help="Natural-language requirement.")],
+    spec: Annotated[str, typer.Option("--spec", help="Python lambda predicate, e.g. 'lambda p: len(p) >= 8'.")],
+    out: Path = typer.Option(None, "--out"),
+    probes: int = typer.Option(6, "--probes", min=1, max=12),
+    reproducible: bool = typer.Option(False, "--reproducible"),
+):
+    """Audit an inline predicate without a gold oracle, using human-confirmed LLM labels."""
+    from . import llm_client
+    from .no_gold import audit_confirmed_labels, load_lambda_spec
+
+    try:
+        predicate = load_lambda_spec(spec)
+        proposed = llm_client.propose_labeled_probes(requirement, spec, n=probes)
+    except Exception as exc:
+        typer.echo(f"audit-spec failed: {exc}")
+        raise typer.Exit(1) from exc
+
+    confirmed = []
+    for idx, probe in enumerate(proposed, start=1):
+        verdict = "ACCEPT" if probe.intended_label else "REJECT"
+        typer.echo(f"\nProbe {idx}: {probe.name or 'unnamed'}")
+        typer.echo(f"  inputs: {probe.inputs!r}")
+        typer.echo(f"  LLM-proposed intended verdict: {verdict}")
+        if probe.rationale:
+            typer.echo(f"  rationale: {probe.rationale}")
+        if typer.confirm("Confirm this intended label?", default=True):
+            confirmed.append(probe)
+
+    if not confirmed:
+        typer.echo("No probes were confirmed; audit-spec needs at least one human-confirmed label.")
+        raise typer.Exit(1)
+
+    result = audit_confirmed_labels(requirement, "inline_spec", predicate, confirmed)
+    md = render(
+        result,
+        requirement=requirement,
+        reproducible=reproducible,
+        label_source="human_confirmed_llm",
+    )
     if out:
         out.write_text(md)
     else:

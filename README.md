@@ -8,9 +8,9 @@ It is built for the Track-2 Specification Validation hackathon.
 
 JARE's thesis is "AI can silently miss human intent in generated specs." A naive implementation that uses an LLM to decompose, generate probes, AND judge the spec is exactly the failure mode it warns about. JARE avoids this:
 
-- The LLM only **proposes** (optional auto-decomposition, optional repair text). The pass/fail labels for every probe come from a trusted gold predicate (in evaluation) or a human confirming concrete examples (in deployment).
-- The engine runs fully offline. No `ANTHROPIC_API_KEY`, no network calls. The live demo never depends on the cloud.
-- Every audit report's "Provenance" section ends with the line **"LLM used for labels: none — labels come from the gold predicate."** — the absence of LLM judgment is visible to the reader.
+- The LLM only **proposes** (optional auto-decomposition, optional repair text, optional no-gold probe labels). The pass/fail labels for every probe come from a trusted gold predicate (in evaluation) or a human confirming concrete examples (in deployment).
+- The core engine and benchmark run fully offline. No `ANTHROPIC_API_KEY`, no network calls for the gold-oracle audit path.
+- Every audit report states where labels came from: either the trusted gold predicate, or LLM-proposed labels that were explicitly confirmed by a human.
 
 ## Run the demo
 
@@ -21,6 +21,18 @@ jare audit tasks.passwords under --out /tmp/r.md
 ```
 
 A committed worked example: [`examples/passwords_under/audit_report.md`](examples/passwords_under/audit_report.md).
+
+## Audit your own inline spec
+
+For a no-gold demo, `audit-spec` asks the LLM for a small set of proposed probes and intended labels, then shows each label for human confirmation before classifying the predicate:
+
+```bash
+ANTHROPIC_API_KEY=… jare audit-spec \
+  --requirement "Passwords must be at least 8 characters and contain a digit." \
+  --spec 'lambda p: len(p) >= 8'
+```
+
+The report explicitly says: "Labels in this report were proposed by an LLM and confirmed by a human (you), not by a trusted oracle. The classification depends on the labels you confirmed."
 
 ## Run the benchmark
 
@@ -54,7 +66,7 @@ ANTHROPIC_API_KEY=… jare benchmark --baseline
 
 - **Small benchmark.** 24 candidates over 8 tasks. Planted defects are designed to be detectable, not adversarial.
 - **No correctness guarantee.** JARE finds *evidence* of spec/intent misalignment via executed probes. It does not prove the spec is correct.
-- **CLI is an evaluation harness.** The v1 CLI audits benchmark tasks that ship a gold predicate. The no-gold "audit your own spec by having the LLM propose labels for a human to confirm" deployment mode is described in `PLANNING_MEMO.md` but is not implemented in this prototype.
+- **No-gold mode depends on confirmed labels.** `audit-spec` is demo/deployment-oriented, not benchmark ground truth. Its classification is only as reliable as the LLM-proposed labels the human confirmed.
 - **Probe coverage is finite.** Authored single-fault probes are exhaustive per requirement, but mutation-based fuzz may not reach pathological inputs. The reachability test asserts every *planted* defect is reachable; user-supplied specs may have defects the probe set doesn't surface.
 
 ## Reading further

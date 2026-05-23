@@ -31,6 +31,13 @@ class Probe:
     name: str | None = None
     kind: ProbeKind = "authored"
 
+@dataclass(frozen=True)
+class LabeledProbe:
+    inputs: tuple[Any, ...]
+    intended_label: bool
+    name: str | None = None
+    rationale: str | None = None
+
 @dataclass
 class CandidateSpec:
     name: str

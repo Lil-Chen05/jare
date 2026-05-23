@@ -1,5 +1,5 @@
 from importlib import import_module
-from .models import (AtomicRequirement, Probe, CandidateSpec, Task,
+from .models import (AtomicRequirement, LabeledProbe, Probe, CandidateSpec, Task,
                      ProbeResult, RequirementCoverage, SpecAudit)
 from .differential import score_all
 from .probes import build_probes
@@ -21,6 +21,6 @@ def load_task(module_path: str) -> Task:
     """e.g. 'tasks.passwords' -> the module's TASK object."""
     return import_module(module_path).TASK
 
-__all__ = ["audit", "load_task", "AtomicRequirement", "Probe", "CandidateSpec",
+__all__ = ["audit", "load_task", "AtomicRequirement", "LabeledProbe", "Probe", "CandidateSpec",
            "Task", "ProbeResult", "RequirementCoverage", "SpecAudit",
            "llm_client"]

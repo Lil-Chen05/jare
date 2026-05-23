@@ -1,7 +1,7 @@
 import inspect
 import json
 import os
-from .models import Task, CandidateSpec, SpecAudit
+from .models import LabeledProbe, Task, CandidateSpec, SpecAudit
 
 MODEL = "claude-sonnet-4-6"
 
@@ -41,6 +41,63 @@ def baseline_judge(task: Task, candidate: CandidateSpec) -> dict:
     if text.startswith("```"):
         text = text.strip("`").lstrip("json").strip()
     return json.loads(text)
+
+def _json_from_message(text: str) -> object:
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`").strip()
+        if text.startswith("json"):
+            text = text[4:].strip()
+    return json.loads(text)
+
+def propose_labeled_probes(requirement: str, spec_source: str, *,
+                           n: int = 6) -> list[LabeledProbe]:
+    client = _client()
+    sys_msg = (
+        "You propose concrete behavioral probes for auditing a Python predicate "
+        "against a natural-language requirement. You only propose labels; a human "
+        "will confirm them before they are trusted. Return strict JSON only."
+    )
+    user = (
+        f"Requirement:\n{requirement}\n\n"
+        f"Candidate predicate:\n```python\n{spec_source}\n```\n\n"
+        f"Propose {n} diverse probes. Return JSON with this shape:\n"
+        "{\"probes\":[{\"name\":\"short_snake_case\","
+        "\"inputs\":[\"positional arg 1\"],"
+        "\"intended_label\":true,"
+        "\"rationale\":\"one short sentence\"}]}\n"
+        "Use inputs as a JSON array of positional arguments for the predicate. "
+        "Set intended_label to true when the requirement says the input should be "
+        "accepted, and false when it should be rejected."
+    )
+    msg = client.messages.create(
+        model=MODEL,
+        max_tokens=1200,
+        system=sys_msg,
+        messages=[{"role": "user", "content": user}],
+    )
+    data = _json_from_message(msg.content[0].text)
+    rows = data["probes"] if isinstance(data, dict) else data
+    if not isinstance(rows, list):
+        raise ValueError("LLM probe response must be a JSON list or {'probes': [...]} object.")
+
+    probes: list[LabeledProbe] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Each LLM probe must be a JSON object.")
+        inputs = row.get("inputs")
+        if not isinstance(inputs, list):
+            raise ValueError("Each LLM probe must include inputs as a JSON array.")
+        label = row.get("intended_label")
+        if not isinstance(label, bool):
+            raise ValueError("Each LLM probe must include a boolean intended_label.")
+        probes.append(LabeledProbe(
+            inputs=tuple(inputs),
+            intended_label=label,
+            name=row.get("name"),
+            rationale=row.get("rationale"),
+        ))
+    return probes[:n]
 
 def suggest_repair(task: Task, audit_obj: SpecAudit) -> str:
     client = _client()
