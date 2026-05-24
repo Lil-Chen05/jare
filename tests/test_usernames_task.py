@@ -15,3 +15,10 @@ def test_over_candidate_detected():
     assert a.diagnosis == "OVER"
     assert a.violated_over
     assert "user_name" in repr(a.counterexamples)
+
+def test_length_lower_over_candidate_is_over_untagged():
+    from jare.models import UNTAGGED
+    a = audit(load_task("tasks.usernames"), "length_lower_over")
+    assert a.diagnosis == "OVER"
+    assert UNTAGGED in a.violated_over
+    assert a.violated_under == []

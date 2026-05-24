@@ -37,6 +37,14 @@ def over_candidate(username):
     # Gold plus extra: rejects underscores entirely.
     return gold(username) and "_" not in username
 
+def length_lower_over(username):
+    # Off-by-one: requirement says "3-20 characters"; this uses strict > 3.
+    if not (len(username) > 3 and len(username) <= 20):
+        return False
+    if not all(c.isalnum() or c == "_" for c in username):
+        return False
+    return not username[0].isdigit()
+
 AUTHORED_PROBES = [
     Probe(("alice_42",),         tag=None, name="canonical_good",     kind="authored"),
     Probe(("Bob123",),           tag=None, name="another_valid",      kind="authored"),
@@ -44,6 +52,7 @@ AUTHORED_PROBES = [
     Probe(("alice!42",),         tag="R2", name="bad_char",           kind="authored"),
     Probe(("4alice_42",),        tag="R3", name="starts_with_digit",  kind="authored"),
     Probe(("user_name",),        tag=None, name="has_underscore",     kind="authored"),
+    Probe(("abc",),              tag=None, name="exact_min_length_username", kind="authored"),
 ]
 
 def seed_valid():
@@ -83,6 +92,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R3"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("length_lower_over", length_lower_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(
