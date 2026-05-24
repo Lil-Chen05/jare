@@ -15,3 +15,9 @@ def test_over_candidate_detected():
     assert a.diagnosis == "OVER"
     assert a.violated_over
     assert "~" in repr(a.counterexamples)
+
+def test_backslash_unaware_under_candidate_localizes_to_R1():
+    a = audit(load_task("tasks.path_sanitizer"), "backslash_unaware_under")
+    assert a.diagnosis == "UNDER"
+    assert "R1" in a.violated_under
+    assert a.violated_over == []

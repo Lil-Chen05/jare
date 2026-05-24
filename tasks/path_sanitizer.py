@@ -60,6 +60,22 @@ def over_candidate(requested_path, root):
     # Gold plus: rejects any path containing a tilde.
     return gold(requested_path, root) and "~" not in requested_path
 
+def backslash_unaware_under(requested_path, root):
+    # Encoding gap: only splits on forward slash, missing backslash traversal segments.
+    segs = requested_path.split("/")  # NOTE: no replace("\\", "/")
+    if ".." in segs:
+        return False
+    abs_root = os.path.abspath(root)
+    if os.path.isabs(requested_path):
+        abs_path = os.path.normpath(requested_path)
+    else:
+        abs_path = os.path.normpath(os.path.join(abs_root, requested_path))
+    try:
+        common = os.path.commonpath([abs_root, abs_path])
+    except ValueError:
+        return False
+    return common == abs_root
+
 AUTHORED_PROBES = [
     Probe(("/var/data/foo.txt", "/var/data"),
           tag=None, name="canonical_good", kind="authored"),
@@ -75,6 +91,11 @@ AUTHORED_PROBES = [
     # Within-valid with tilde: gold accepts (no '..', resolves under root); over rejects.
     Probe(("/var/data/log~1.txt", "/var/data"),
           tag=None, name="tilde_within_valid", kind="authored"),
+    # R1 violation: backslash traversal segments not detected when only splitting on forward slash.
+    # Gold normalizes via replace("\\", "/"), detecting ".." in the normalized form.
+    # On Unix, normpath treats "\\" as literal filename chars, keeping path under root (R2 True).
+    Probe(("/var/data/..\\foo.txt", "/var/data"),
+          tag="R1", name="backslash_traversal", kind="authored"),
 ]
 
 def seed_valid():
@@ -106,6 +127,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R1"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("backslash_unaware_under", backslash_unaware_under, "under", ["R1"]),
 ]
 
 TASK = Task(
