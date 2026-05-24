@@ -15,3 +15,10 @@ def test_over_candidate_detected():
     assert a.diagnosis == "OVER"
     assert a.violated_over
     assert "carol" in repr(a.counterexamples)
+
+def test_action_allowlist_over_candidate_is_over_untagged():
+    from jare.models import UNTAGGED
+    a = audit(load_task("tasks.role_access"), "action_allowlist_over")
+    assert a.diagnosis == "OVER"
+    assert UNTAGGED in a.violated_over
+    assert a.violated_under == []

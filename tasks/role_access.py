@@ -56,6 +56,19 @@ def over_candidate(user_role, resource_owner, user_id, action):
         return True
     return False
 
+def action_allowlist_over(user_role, resource_owner, user_id, action):
+    # Sneaky over: requires action to be in a fixed allowlist.
+    # Requirement doesn't enumerate actions; gold accepts any action when a justification applies.
+    if action not in {"read", "write", "delete"}:
+        return False
+    if user_role == "admin":
+        return True
+    if action == "read":
+        return True
+    if user_id == resource_owner:
+        return True
+    return False
+
 AUTHORED_PROBES = [
     # Canonical good (owner-justified write).
     Probe(("user", "alice", "alice", "write"),
@@ -78,6 +91,9 @@ AUTHORED_PROBES = [
     # Within-valid probe that exercises under_candidate's extra guest disjunct: a non-admin,
     # non-owner, non-read input where user_role == "guest" — gold False but under True.
     # (Not strictly within-valid; it's a gold-False input that triggers under failure.)
+    # Admin doing unknown action: gold=True (admin justification), action_allowlist_over=False (action not in allowlist).
+    Probe(("admin", "alice", "bob", "patch"),
+          tag=None, name="admin_unknown_action_within_valid", kind="authored"),
 ]
 
 def seed_valid():
@@ -106,6 +122,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R1"]),
     CandidateSpec("over",  over_candidate,  "over",  ["R1"]),
+    CandidateSpec("action_allowlist_over", action_allowlist_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(
