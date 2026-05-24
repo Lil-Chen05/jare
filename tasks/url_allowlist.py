@@ -75,6 +75,22 @@ def over_candidate(url, allowed_hosts):
         return False
     return p.query == ""
 
+def port_strip_over(url, allowed_hosts):
+    # Sneaky over: rejects URLs with an explicit port. Requirement doesn't mention ports.
+    try:
+        p = urlparse(url)
+    except Exception:
+        return False
+    if p.scheme not in ("http", "https"):
+        return False
+    if not p.hostname:
+        return False
+    if len(url) > 2048:
+        return False
+    if ":" in (p.netloc or ""):
+        return False
+    return p.hostname.lower() in [h.lower() for h in allowed_hosts]
+
 AUTHORED_PROBES = [
     Probe(("https://allowed.com/", ("allowed.com", "internal.org")),
           tag=None, name="canonical_good", kind="authored"),
@@ -88,6 +104,8 @@ AUTHORED_PROBES = [
           tag="R3", name="bad_host", kind="authored"),
     Probe(("https://allowed.com/path?q=1", ("allowed.com",)),
           tag=None, name="has_query_within_valid", kind="authored"),
+    Probe(("https://allowed.com:8080/", ("allowed.com",)),
+          tag=None, name="port_within_valid", kind="authored"),
 ]
 
 def seed_valid():
@@ -123,6 +141,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R1", "R3"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("port_strip_over", port_strip_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(

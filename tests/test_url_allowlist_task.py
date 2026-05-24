@@ -15,3 +15,10 @@ def test_over_candidate_detected():
     assert a.diagnosis == "OVER"
     assert a.violated_over
     assert "?q=1" in repr(a.counterexamples)
+
+def test_port_strip_over_candidate_is_over_untagged():
+    from jare.models import UNTAGGED
+    a = audit(load_task("tasks.url_allowlist"), "port_strip_over")
+    assert a.diagnosis == "OVER"
+    assert UNTAGGED in a.violated_over
+    assert a.violated_under == []
