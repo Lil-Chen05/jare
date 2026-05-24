@@ -4,7 +4,7 @@ import pytest
 TASK_MODULES = [
     "tasks.passwords", "tasks.usernames", "tasks.email_allowlist",
     "tasks.url_allowlist", "tasks.path_sanitizer", "tasks.role_access",
-    "tasks.token_expiry", "tasks.rate_limit",
+    "tasks.token_expiry", "tasks.rate_limit", "tasks.session_timeout",
 ]
 
 
