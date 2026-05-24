@@ -32,6 +32,10 @@ def over_candidate(iat, exp, now, leeway):
     # Same bounds but with leeway forced to zero (rejects tokens within the grace window).
     return iat <= now <= exp
 
+def strict_upper_over(iat, exp, now, leeway):
+    # Off-by-one: requirement upper bound is "now <= exp + leeway"; this uses strict <.
+    return iat - leeway <= now < exp + leeway
+
 AUTHORED_PROBES = [
     Probe((1000, 2000, 1500, 30), tag=None, name="canonical_good", kind="authored"),
     Probe((1000, 2000, 1000, 30), tag=None, name="at_iat", kind="authored"),
@@ -45,6 +49,7 @@ AUTHORED_PROBES = [
     Probe((1000, 2000, 990, 30),  tag=None, name="within_leeway_lower", kind="authored"),
     # Symmetric within-valid: now slightly past exp but within leeway.
     Probe((1000, 2000, 2010, 30), tag=None, name="within_leeway_upper", kind="authored"),
+    Probe((1000, 2000, 2030, 30), tag=None, name="at_upper_boundary_within_valid", kind="authored"),
 ]
 
 def seed_valid():
@@ -75,6 +80,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R1"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("strict_upper_over", strict_upper_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(

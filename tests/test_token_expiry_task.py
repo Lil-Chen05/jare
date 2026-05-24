@@ -14,3 +14,10 @@ def test_over_candidate_detected():
     a = audit(load_task("tasks.token_expiry"), "over")
     assert a.diagnosis == "OVER"
     assert a.violated_over
+
+def test_strict_upper_over_candidate_is_over_untagged():
+    from jare.models import UNTAGGED
+    a = audit(load_task("tasks.token_expiry"), "strict_upper_over")
+    assert a.diagnosis == "OVER"
+    assert UNTAGGED in a.violated_over
+    assert a.violated_under == []
