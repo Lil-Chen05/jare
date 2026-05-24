@@ -46,6 +46,16 @@ def over_candidate(password, username):
     # Correct on every requirement, plus an extra (rejects spaces).
     return gold(password, username) and " " not in password
 
+def min_length_over(password, username):
+    # Off-by-one: requirement says "at least 12 chars" (>=); this uses strict >.
+    if len(password) <= 12:
+        return False
+    if not re.search(r"[A-Z]", password): return False
+    if not re.search(r"[a-z]", password): return False
+    if not re.search(r"\d", password): return False
+    if not _SPECIAL_RE.search(password): return False
+    return username.lower() not in password.lower()
+
 # Authored single-fault probes (Revision A). Each negative probe tagged R_i
 # satisfies every clause EXCEPT the one named in `tag`.
 AUTHORED_PROBES = [
@@ -58,6 +68,7 @@ AUTHORED_PROBES = [
     Probe(("Abcdefgh1234", "nino"),     tag="R5", name="no_special",           kind="authored"),
     Probe(("Ninonino123!", "nino"),     tag="R6", name="contains_username",    kind="authored"),
     Probe(("Abcdefgh 12!@", "xyz"),     tag=None, name="contains_space_valid", kind="authored"),
+    Probe(("Abcdefgh12!@", "nino_unique"), tag=None, name="exact_min_length_witness", kind="authored"),
 ]
 
 def seed_valid():
@@ -102,6 +113,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R2", "R3", "R5", "R6"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("min_length_over", min_length_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(

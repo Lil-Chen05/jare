@@ -20,3 +20,10 @@ def test_audit_raises_on_unknown_candidate():
     import pytest
     with pytest.raises(ValueError, match="Unknown candidate"):
         audit(load_task("tasks.passwords"), "nope")
+
+def test_min_length_over_candidate_is_over_untagged():
+    from jare.models import UNTAGGED
+    a = audit(load_task("tasks.passwords"), "min_length_over")
+    assert a.diagnosis == "OVER"
+    assert UNTAGGED in a.violated_over
+    assert a.violated_under == []
