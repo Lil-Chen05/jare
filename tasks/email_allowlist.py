@@ -70,6 +70,20 @@ def over_candidate(email, allowed_domains):
         return False
     return domain in tuple(allowed_domains)
 
+def no_plus_aliases_over(email, allowed_domains):
+    # Sneaky over: adds "no '+' aliases" — not in requirement.
+    if email.count("@") != 1:
+        return False
+    local, domain = email.split("@")
+    if not local:
+        return False
+    if "." not in domain:
+        return False
+    if "+" in local:
+        return False
+    allowed_lower = [d.lower() for d in allowed_domains]
+    return domain.lower() in allowed_lower
+
 AUTHORED_PROBES = [
     Probe(("alice@example.com", ("example.com", "company.org")),
           tag=None, name="canonical_good", kind="authored"),
@@ -86,6 +100,8 @@ AUTHORED_PROBES = [
     # Within-valid: uppercased local-part and domain — still gold-True because domain check is case-insensitive.
     Probe(("Alice@Example.COM", ("example.com",)),
           tag=None, name="mixed_case_domain", kind="authored"),
+    Probe(("alice+work@example.com", ("example.com",)),
+          tag=None, name="plus_alias_within_valid", kind="authored"),
 ]
 
 def seed_valid():
@@ -127,6 +143,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R1"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("no_plus_aliases_over", no_plus_aliases_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(
