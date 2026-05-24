@@ -67,9 +67,9 @@
 _None — every atomic requirement is testable._
 
 ## Probe summary
-- Total probes: 209
-- Authored: 9, Fuzz: 200
-- Agreement rate: 46.9%
+- Total probes: 210
+- Authored: 10, Fuzz: 200
+- Agreement rate: 47.1%
 - Runtime errors: 0
 
 ## Suggested repair
