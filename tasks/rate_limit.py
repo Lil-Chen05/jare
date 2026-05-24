@@ -47,6 +47,10 @@ def over_candidate(timestamps, now, window, max_requests):
     in_window = [t for t in timestamps if (now - window) <= t <= now]
     return len(in_window) < max_requests
 
+def unbounded_history_over(timestamps, now, window, max_requests):
+    # Sneaky over: forgets the window, counts every prior timestamp.
+    return len(timestamps) < max_requests
+
 AUTHORED_PROBES = [
     # Canonical good: three old timestamps outside the (140, 200] window, count=0 < 5.
     Probe(((100, 110, 120), 200, 60, 5),
@@ -71,6 +75,11 @@ AUTHORED_PROBES = [
     # Let me try: max=1, timestamps = (140, ). gold: 0 in window, 0 < 1 True. over: 1 in window, 1 < 1 False.
     Probe(((140,), 200, 60, 1),
           tag=None, name="boundary_timestamp_within_valid", kind="authored"),
+    # Unbounded history over: 7 old timestamps all before the (140, 200] window, max=5.
+    # gold count = 0 (no timestamps in (140,200]) < 5 -> True.
+    # unbounded_history_over counts all 7: 7 < 5 -> False.
+    Probe(((50, 60, 70, 80, 90, 100, 110), 200, 60, 5),
+          tag=None, name="old_timestamps_within_valid", kind="authored"),
 ]
 
 def seed_valid():
@@ -103,6 +112,7 @@ CANDIDATES = [
     CandidateSpec("good",  good_candidate,  "good",  []),
     CandidateSpec("under", under_candidate, "under", ["R2"]),
     CandidateSpec("over",  over_candidate,  "over",  [UNTAGGED]),
+    CandidateSpec("unbounded_history_over", unbounded_history_over, "over", [UNTAGGED]),
 ]
 
 TASK = Task(
