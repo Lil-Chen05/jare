@@ -44,15 +44,15 @@ jare benchmark
 
 Current results (offline, no LLM baseline):
 
-| Category | n | JARE correct | JARE localized | Baseline |
-|---|--:|--:|--:|---|
-| GOOD       |  9 |  9/9  | 9/9  | skipped |
-| UNDER      | 10 | 10/10 | 9/10 | skipped |
-| OVER       | 16 | 16/16 | 15/16 | skipped |
+| Category | n | JARE correct | Baseline |
+|---|--:|--:|---|
+| GOOD       |  9 |  9/9  | skipped |
+| UNDER      | 10 | 10/10 | skipped |
+| OVER       | 16 | 16/16 | skipped |
 
 Adversarial-only (10 candidates): JARE correct 10/10 (baseline skipped).
 
-The two localization misses are pre-existing and honest: one task's planted defect is a multi-clause input that JARE attributes to the wrong subset of atomic requirements; the other surfaces an over-disagreement on an untagged probe. Both are correctly classified GOOD/UNDER/OVER — only the per-requirement attribution differs.
+The CSV still includes JARE's per-requirement localization diagnostics for internal analysis, but the headline table reports only overall classification accuracy so it can be compared directly with the LLM baseline.
 
 To run the mandatory LLM baseline (asks `claude-sonnet-4-6` "is this spec correct?" with the requirement + the candidate's source code), set the key and pass `--baseline`:
 

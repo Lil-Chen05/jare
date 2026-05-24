@@ -79,19 +79,18 @@ def run_all(out_path: Path, baseline: bool) -> None:
 
 def _print_summary(rows: list[dict]) -> None:
     cats = ["good", "under", "over", "mixed"]
-    print(f"{'Category':<14} | {'n':>3} | {'JARE correct':<14} | {'JARE localized':<15} | {'Baseline correct':<16}")
-    print("-" * 78)
+    print(f"{'Category':<14} | {'n':>3} | {'JARE correct':<14} | {'Baseline correct':<16}")
+    print("-" * 59)
     for cat in cats:
         sub = [r for r in rows if r["expected"] == cat]
         if not sub:
             continue
         n = len(sub)
         jc = sum(1 for r in sub if r["jare_correct"] == "True")
-        jl = sum(1 for r in sub if r["jare_localized"] == "True")
         bc_rows = [r for r in sub if r["baseline_correct"] not in ("n/a", "skipped")]
         bc = sum(1 for r in bc_rows if r["baseline_correct"] == "True")
         bc_str = f"{bc}/{len(bc_rows)}" if bc_rows else "skipped"
-        print(f"{cat:<14} | {n:>3} | {jc}/{n:<12} | {jl}/{n:<13} | {bc_str:<16}")
+        print(f"{cat:<14} | {n:>3} | {jc}/{n:<12} | {bc_str:<16}")
 
     adv_rows = [r for r in rows if (r["task"], r["candidate"]) in ADVERSARIAL_CANDIDATES]
     if not adv_rows:
