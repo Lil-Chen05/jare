@@ -37,10 +37,16 @@ def baseline_judge(task: Task, candidate: CandidateSpec) -> dict:
         system=_BASELINE_SYSTEM,
         messages=[{"role": "user", "content": user}],
     )
-    text = msg.content[0].text.strip()
-    if text.startswith("```"):
-        text = text.strip("`").lstrip("json").strip()
-    return json.loads(text)
+    text = msg.content[0].text
+    try:
+        parsed = _json_from_message(text)
+    except (json.JSONDecodeError, ValueError) as exc:
+        # Don't crash the whole benchmark on one malformed response; record it as an
+        # error verdict so the row still lands in results.csv.
+        return {"verdict": "error", "reasoning": f"json_parse_failed: {exc}; raw={text[:200]!r}"}
+    if not isinstance(parsed, dict) or "verdict" not in parsed:
+        return {"verdict": "error", "reasoning": f"unexpected_shape: {str(parsed)[:200]!r}"}
+    return parsed
 
 def _json_from_message(text: str) -> object:
     text = text.strip()
