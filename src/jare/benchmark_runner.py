@@ -8,6 +8,19 @@ TASK_MODULES = [
     "tasks.token_expiry", "tasks.rate_limit", "tasks.session_timeout",
 ]
 
+ADVERSARIAL_CANDIDATES: set[tuple[str, str]] = {
+    ("passwords",       "min_length_over"),
+    ("usernames",       "length_lower_over"),
+    ("email_allowlist", "no_plus_aliases_over"),
+    ("url_allowlist",   "port_strip_over"),
+    ("path_sanitizer",  "backslash_unaware_under"),
+    ("role_access",     "action_allowlist_over"),
+    ("token_expiry",    "strict_upper_over"),
+    ("rate_limit",      "unbounded_history_over"),
+    ("session_timeout", "extended_window_under"),
+    ("session_timeout", "case_insensitive_lockout_over"),
+}
+
 _DIAG_TO_EXPECTED = {"GOOD": "good", "UNDER": "under", "OVER": "over", "MIXED": "mixed"}
 
 def _localized(result, cs) -> bool:
@@ -79,3 +92,24 @@ def _print_summary(rows: list[dict]) -> None:
         bc = sum(1 for r in bc_rows if r["baseline_correct"] == "True")
         bc_str = f"{bc}/{len(bc_rows)}" if bc_rows else "skipped"
         print(f"{cat:<14} | {n:>3} | {jc}/{n:<12} | {jl}/{n:<13} | {bc_str:<16}")
+
+    adv_rows = [r for r in rows if (r["task"], r["candidate"]) in ADVERSARIAL_CANDIDATES]
+    if not adv_rows:
+        return
+    n = len(adv_rows)
+    jare_ok = sum(1 for r in adv_rows if r["jare_correct"] == "True")
+    bc_rows = [r for r in adv_rows if r["baseline_correct"] not in ("n/a", "skipped")]
+    baseline_wrong = sum(1 for r in bc_rows if r["baseline_correct"] == "False")
+    jare_right_baseline_wrong = sum(
+        1 for r in bc_rows
+        if r["jare_correct"] == "True" and r["baseline_correct"] == "False"
+    )
+    print()
+    print(f"Adversarial-only ({n} candidates): JARE correct {jare_ok}/{n}", end="")
+    if bc_rows:
+        print(
+            f", baseline wrong {baseline_wrong}/{len(bc_rows)}, "
+            f"JARE-right-baseline-wrong {jare_right_baseline_wrong}/{len(bc_rows)}"
+        )
+    else:
+        print(" (baseline skipped)")
