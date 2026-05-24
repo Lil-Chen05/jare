@@ -36,7 +36,7 @@ The report explicitly says: "Labels in this report were proposed by an LLM and c
 
 ## Run the benchmark
 
-8 security-adjacent tasks (passwords, usernames, emails, URLs, path sanitizers, role access, token expiry, rate limits), each with a planted GOOD, UNDER, and OVER candidate.
+9 security-adjacent tasks (passwords, usernames, emails, URLs, path sanitizers, role access, token expiry, rate limits, session timeout). Each task ships a GOOD candidate plus planted UNDER/OVER candidates; 8 tasks also ship one adversarial candidate engineered to be plausible-looking to a code-reading LLM judge (off-by-one boundaries, sneaky over-rejections, encoding gaps). 35 candidates in total.
 
 ```bash
 jare benchmark
@@ -46,11 +46,13 @@ Current results (offline, no LLM baseline):
 
 | Category | n | JARE correct | JARE localized | Baseline |
 |---|--:|--:|--:|---|
-| GOOD       | 8 | 8/8 | 8/8 | skipped |
-| UNDER      | 8 | 8/8 | 7/8 | skipped |
-| OVER       | 8 | 8/8 | 7/8 | skipped |
+| GOOD       |  9 |  9/9  | 9/9  | skipped |
+| UNDER      | 10 | 10/10 | 9/10 | skipped |
+| OVER       | 16 | 16/16 | 15/16 | skipped |
 
-The two localization misses are honest: one task's planted defect is a multi-clause input that JARE attributes to the wrong subset of atomic requirements; the other surfaces an over-disagreement on an untagged probe. Both are correctly classified GOOD/UNDER/OVER — only the per-requirement attribution differs.
+Adversarial-only (10 candidates): JARE correct 10/10 (baseline skipped).
+
+The two localization misses are pre-existing and honest: one task's planted defect is a multi-clause input that JARE attributes to the wrong subset of atomic requirements; the other surfaces an over-disagreement on an untagged probe. Both are correctly classified GOOD/UNDER/OVER — only the per-requirement attribution differs.
 
 To run the mandatory LLM baseline (asks `claude-sonnet-4-6` "is this spec correct?" with the requirement + the candidate's source code), set the key and pass `--baseline`:
 
@@ -64,7 +66,8 @@ ANTHROPIC_API_KEY=… jare benchmark --baseline
 
 ## Limitations
 
-- **Small benchmark.** 24 candidates over 8 tasks. Planted defects are designed to be detectable, not adversarial.
+- **Small benchmark.** 35 candidates over 9 tasks. Planted defects are designed to be detectable; the 10 adversarial candidates are designed to be plausible-looking but still execution-distinguishable.
+- **Adversarial candidates are knowledge-of-baseline.** The 10 adversarial candidates (8 boundary/sneaky-over candidates on existing tasks plus 2 on `session_timeout`) were authored after observing the baseline LLM judge's typical failure modes. The "baseline-fooled" count is suggestive of where execution-grounded auditing helps, not a fair head-to-head benchmark. Two themes originally considered — Unicode trap and regex anchoring — were dropped because they don't surface against Python's Unicode-aware `str` methods and `urlparse`-based gold predicates respectively.
 - **No correctness guarantee.** JARE finds *evidence* of spec/intent misalignment via executed probes. It does not prove the spec is correct.
 - **No-gold mode depends on confirmed labels.** `audit-spec` is demo/deployment-oriented, not benchmark ground truth. Its classification is only as reliable as the LLM-proposed labels the human confirmed.
 - **Probe coverage is finite.** Authored single-fault probes are exhaustive per requirement, but mutation-based fuzz may not reach pathological inputs. The reachability test asserts every *planted* defect is reachable; user-supplied specs may have defects the probe set doesn't surface.
